@@ -1,0 +1,75 @@
+---
+- name: Baseline for every vm 
+  hosts: lab 
+  become: true 
+
+
+  tasks:
+    - name: base_packages
+      ansible.builtin.apt:
+        name: "{{base_packages}}"
+
+    - name: Admin User 
+      ansible.builtin.user:
+        name: "{{admin_user}}"
+        groups: sudo 
+        shell: /bin/bash
+
+    - name: Authorized keys
+      ansible.posix.authorized_key:
+        user: "{{ admin_user }}"
+        key: "{{ item}}"
+      loop: "{{ admin_ssh_keys }}"
+
+    - name: Passwordless sudo for admin
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/90-{{ admin_user }}
+        content: "{{ admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+        mode: "0440"
+        validate: visudo -cf %s
+
+    - name: Harden sshd
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/99-hardening.conf
+        content: |
+          PasswordAuthentication no
+          PermitRootLogin no
+        mode: "0644"
+        validate: sshd -t -f %s   
+      notify: Restart ssh
+
+    - name: Time sync
+      ansible.builtin.service:
+        name: chrony
+        state: started
+        enabled: true
+
+    - name: Firewall - allow SSH first
+      community.general.ufw: { rule: allow, port: "22", proto: tcp }
+    - name: Firewall - extra ports for this group
+      community.general.ufw: { rule: allow, port: "{{ item.port }}", proto: "{{ item.proto | default('tcp') }}" }
+      loop: "{{ ufw_ports | default([]) }}"
+    - name: Firewall on
+      community.general.ufw: { state: enabled, policy: deny }
+    
+    - name: DNS - point to dns-01, router as backup
+      ansible.builtin.copy:
+        dest: /etc/netplan/60-dns.yaml
+        content: |
+          network:
+            version: 2
+            ethernets:
+              nic:
+                match: {name: "en*"}
+                nameservers:
+                  addresses: [{{ dns_server }}, {{ gateway }}]
+                  search: [{{ domain }}]
+        mode: "0600"
+      notify: Netplan apply
+      when: inventory_hostname != 'dns-01'
+    
+  handlers:
+    - name: Restart ssh
+      ansible.builtin.service: { name: ssh, state: restarted }
+    - name: Netplan apply
+      ansible.builtin.command: netplan apply

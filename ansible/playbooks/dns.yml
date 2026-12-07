@@ -1,0 +1,42 @@
+---
+- name: DNS server (BIND9)
+  hosts: dns
+  become: true
+
+  tasks:
+    - name: Install BIND9
+      ansible.builtin.apt:
+        name: bind9
+        update_cache: true
+
+    - name: Settings (forwarder, LAN only)
+      ansible.builtin.copy:
+        src: ../files/named.conf.options
+        dest: /etc/bind/named.conf.options
+        validate: named-checkconf %s
+      notify: Reload bind9
+
+    - name: Tell BIND about our zone
+      ansible.builtin.lineinfile:
+        path: /etc/bind/named.conf.local
+        line: 'zone "retail.internal" { type master; file "/etc/bind/db.retail.internal"; };'
+      notify: Reload bind9
+
+    - name: The names (zone file)
+      ansible.builtin.copy:
+        src: ../files/db.retail.internal
+        dest: /etc/bind/db.retail.internal
+        validate: named-checkzone retail.internal %s
+      notify: Reload bind9
+
+    - name: BIND is running
+      ansible.builtin.service:
+        name: bind9
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload bind9
+      ansible.builtin.service:
+        name: bind9
+        state: reloaded

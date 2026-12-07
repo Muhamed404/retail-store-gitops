@@ -1,0 +1,7 @@
+options {
+    directory "/var/cache/bind";
+    forwarders { 192.168.2.1; };
+    allow-query { 192.168.2.0/24; };
+    recursion yes;
+    allow-recursion { 192.168.2.0/24; };
+};
