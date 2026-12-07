@@ -1,0 +1,28 @@
+- name: Install docker 
+  hosts: dev
+  become: true 
+
+  tasks: 
+    - name: Download Docker install script
+      ansible.builtin.get_url:
+        url: https://get.docker.com
+        dest: /tmp/get-docker.sh
+        mode: "0755"
+
+    - name: Install Docker 
+      ansible.builtin.command: sh /tmp/get-docker.sh 
+      args:
+          creates: /usr/bin/docker
+
+    - name: Docker running 
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+
+    - name: devops can use docker withhout sudo 
+      ansible.builtin.user:
+        name: "{{ admin_user}}"
+        groups: docker
+        append: true 

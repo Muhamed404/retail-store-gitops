@@ -1,0 +1,26 @@
+$TTL 300
+@            IN SOA dns-01.retail.internal. admin.retail.internal. ( 3 3600 600 604800 300 )
+             IN NS  dns-01.retail.internal.
+
+dns-01       IN A 192.168.2.53
+vpn-01       IN A 192.168.2.17
+dev-01       IN A 192.168.2.10
+ci-01        IN A 192.168.2.11
+stg-cp-01    IN A 192.168.2.20
+stg-wk-01    IN A 192.168.2.21
+prod-cp-01   IN A 192.168.2.30
+prod-wk-01   IN A 192.168.2.31
+liveflow-01  IN A 192.168.2.40
+esxi-01      IN A 192.168.2.16
+
+harbor       IN A 192.168.2.11
+jenkins      IN A 192.168.2.11
+
+liveflow     IN A 192.168.2.40
+shop.dev     IN A 192.168.2.10
+
+
+*.stg        IN A 192.168.2.200
+
+shop         IN A 192.168.2.210
+*.prod       IN A 192.168.2.210
