@@ -1,0 +1,4 @@
+
+ufw_ports:
+  - { port: 8888, proto: tcp }   # shop
+  - { port: 9090, proto: tcp }   # Prometheus

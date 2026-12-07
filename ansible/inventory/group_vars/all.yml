@@ -1,0 +1,11 @@
+domain: retail.internal
+gateway: 192.168.2.1
+dns_server: 192.168.2.53
+admin_user: devops
+admin_ssh_keys:            
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHPcY356kaA25xgOBJc0LfPaQT5yN3JFEncXxEe3gFsA lab"
+  - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC/JR7cIFQvflYwOQufvbgvUOsxfJH6Z9gd6wqoE43aaJhSjQqea5b8k98wR3MV7ptpX8f9aSxFjT7sxA7f9Q6utPt8vPkAyrgxSgjRN8osdFsRQJ43XoIwokFuV2E/VXegxeG0xQUH397kxvIPTaSeowDZcnZlaBKjG3f17m5FV+IqeSD1V9c4u94bJLcj0lXSxAGz1LMz6eqZy5GIjrcD8sAkfDjEi3oDySG+JuRn1jChzcxKQCHm0lrAd2vllppvjz5zG1vbywCw79YZ4mhcBQj380v6YPn9rb0dlYc9TMjvAmAuAEAwL7PGJyA8mwE28wX/cIoTlOe05DLfu6QXJqXnWQKSIgy2oz6otY6KNJGyyXTdWnzZ7N4EaW8WRNub+LSt9Y7r6uiubqxX2xqDfq8G8qAXqagxgNqHnrLPFkBIfGmnButt7EgB3mWriaF5MkF6ZLrXi1Q4bodtkH1eBn8Sl4JxgYRSapLNwqLxyOBfaeSQubgDmpE+IBHqqL8fSGS+6Iw84k+ImCwjGEOgJFibJXWNGqKrqiSbuGuQGBGVkdPZi2QDFk3+VGYQ7Yk9J+L3MvrlNaKCz+bo0NhjSC8Ph8D83gSVP3kDofTq5Jje7DhKwptI5+oEcn/UdMVYbKZ9zDzukyWOZm+MiVCoK8Wi0oWc7lCt5wxlByC76w== learner@0b9f43a10df6"
+ntp_servers: [pool.ntp.org]
+base_packages: [curl, vim, git, htop, chrony, ufw, unattended-upgrades]
+ufw_ports: []
+

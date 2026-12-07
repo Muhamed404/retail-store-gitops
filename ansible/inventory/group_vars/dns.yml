@@ -1,0 +1,4 @@
+ufw_ports:
+  - { port: 53, proto: tcp }
+  - { port: 53, proto: udp }
+

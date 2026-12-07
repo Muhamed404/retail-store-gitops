@@ -1,0 +1,66 @@
+- name: Install docker and Jenkins
+  hosts: ci 
+  become: true 
+
+  tasks: 
+    - name: Download Docker install script
+      ansible.builtin.get_url:
+        url: https://get.docker.com
+        dest: /tmp/get-docker.sh
+        mode: "0755"
+
+    - name: Install Docker 
+      ansible.builtin.command: sh /tmp/get-docker.sh 
+      args:
+          creates: /usr/bin/docker
+
+    - name: Docker running 
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+
+    - name: devops can use docker withhout sudo 
+      ansible.builtin.user:
+        name: "{{ admin_user}}"
+        groups: docker
+        append: true 
+
+    - name: Java For Jenkins 
+      ansible.builtin.apt:
+        name: openjdk-21-jre
+        update_cache: true
+
+    - name: jenkins apt key 
+      ansible.builtin.get_url:
+        url: https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+        dest: /etc/apt/keyrings/jenkins-keyring.asc
+        mode: "0644"
+        force: true
+
+
+    - name: Jenkins apt repo
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/"
+        filename: jenkins
+
+
+    - name: Install jenkins 
+      ansible.builtin.apt:
+        name: "jenkins"
+
+    - name: start jenkins
+      ansible.builtin.service:
+        name: jenkins
+        state: started
+        enabled: true
+
+    - name: devops user can use jenkins withhout sudo 
+      ansible.builtin.user:
+        name: jenkins
+        groups: docker
+        append: true
+
+    
+
